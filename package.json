@@ -1,0 +1,14 @@
+{
+	"name": "enhanced-query-loop",
+	"version": "1.0.0",
+	"description": "Enhanced Query Loop WordPress plugin",
+	"private": true,
+	"scripts": {
+		"build": "wp-scripts build src/query-variation/index.js --output-path=build/query-variation",
+		"start": "wp-scripts start src/query-variation/index.js --output-path=build/query-variation",
+		"test:js": "wp-scripts test-unit-js"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^30.0.0"
+	}
+}
