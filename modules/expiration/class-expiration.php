@@ -94,10 +94,40 @@ class EQL_Expiration {
 	}
 
 	public function filter_expired_posts( array $query_vars, \WP_Block $block, int $page ): array {
-		return $query_vars;
+		$query_context = $block->context['query'] ?? [];
+
+		if ( empty( $query_context['hideExpired'] ) ) {
+			return $query_vars;
+		}
+
+		return $this->apply_expiration_filter( $query_vars );
 	}
 
 	public function apply_expiration_filter( array $query_vars ): array {
+		$expiration_clause = [
+			'relation' => 'OR',
+			[
+				'key'     => '_expiration_date',
+				'compare' => 'NOT EXISTS',
+			],
+			[
+				'key'     => '_expiration_date',
+				'value'   => date( 'Y-m-d' ),
+				'compare' => '>=',
+				'type'    => 'DATE',
+			],
+		];
+
+		if ( ! empty( $query_vars['meta_query'] ) ) {
+			$query_vars['meta_query'] = [
+				'relation' => 'AND',
+				$query_vars['meta_query'],
+				$expiration_clause,
+			];
+		} else {
+			$query_vars['meta_query'] = $expiration_clause;
+		}
+
 		return $query_vars;
 	}
 }

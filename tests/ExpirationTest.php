@@ -98,4 +98,83 @@ class ExpirationTest extends TestCase {
 
 		unset( $_POST['eql_expiration_nonce'], $_POST['eql_expiration_date'] );
 	}
+
+	// -------------------------------------------------------------------------
+	// Query filter
+	// -------------------------------------------------------------------------
+
+	private function make_block( array $query_context ): WP_Block {
+		return new WP_Block( [ 'query' => $query_context ] );
+	}
+
+	public function test_filter_returns_query_unchanged_when_hide_expired_false(): void {
+		$block      = $this->make_block( [ 'hideExpired' => false ] );
+		$query_vars = [ 'post_type' => 'post', 'posts_per_page' => 10 ];
+
+		$result = $this->expiration->filter_expired_posts( $query_vars, $block, 1 );
+
+		$this->assertSame( $query_vars, $result );
+	}
+
+	public function test_filter_returns_query_unchanged_when_hide_expired_absent(): void {
+		$block      = $this->make_block( [] );
+		$query_vars = [ 'post_type' => 'post' ];
+
+		$result = $this->expiration->filter_expired_posts( $query_vars, $block, 1 );
+
+		$this->assertSame( $query_vars, $result );
+	}
+
+	public function test_filter_adds_meta_query_when_hide_expired_true(): void {
+		$block      = $this->make_block( [ 'hideExpired' => true ] );
+		$query_vars = [ 'post_type' => 'post' ];
+
+		$result = $this->expiration->filter_expired_posts( $query_vars, $block, 1 );
+
+		$this->assertArrayHasKey( 'meta_query', $result );
+		$this->assertNotEmpty( $result['meta_query'] );
+	}
+
+	public function test_filter_preserves_other_query_vars(): void {
+		$block      = $this->make_block( [ 'hideExpired' => true ] );
+		$query_vars = [
+			'post_type'      => 'post',
+			'posts_per_page' => 6,
+			'category_name'  => 'news',
+		];
+
+		$result = $this->expiration->filter_expired_posts( $query_vars, $block, 1 );
+
+		$this->assertSame( 'post', $result['post_type'] );
+		$this->assertSame( 6, $result['posts_per_page'] );
+		$this->assertSame( 'news', $result['category_name'] );
+	}
+
+	public function test_filter_merges_with_existing_meta_query(): void {
+		$block               = $this->make_block( [ 'hideExpired' => true ] );
+		$existing            = [ [ 'key' => 'featured', 'value' => '1', 'compare' => '=' ] ];
+		$query_vars          = [ 'post_type' => 'post', 'meta_query' => $existing ];
+
+		$result = $this->expiration->filter_expired_posts( $query_vars, $block, 1 );
+
+		$this->assertSame( 'AND', $result['meta_query']['relation'] );
+		$this->assertSame( $existing, $result['meta_query'][0] );
+	}
+
+	public function test_apply_expiration_filter_includes_not_exists_clause(): void {
+		$result = $this->expiration->apply_expiration_filter( [] );
+
+		$this->assertArrayHasKey( 'meta_query', $result );
+
+		$not_exists_found = false;
+		array_walk_recursive(
+			$result['meta_query'],
+			function ( $value, $key ) use ( &$not_exists_found ) {
+				if ( 'compare' === $key && 'NOT EXISTS' === $value ) {
+					$not_exists_found = true;
+				}
+			}
+		);
+		$this->assertTrue( $not_exists_found, 'meta_query must include a NOT EXISTS clause so posts with no date are always shown' );
+	}
 }
