@@ -35,4 +35,67 @@ class ExpirationTest extends TestCase {
 
 		$this->expiration->register_meta();
 	}
+
+	public function test_save_meta_updates_post_meta_when_date_submitted(): void {
+		$_POST['eql_expiration_nonce'] = 'valid-nonce';
+		$_POST['eql_expiration_date']  = '2025-12-31';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'update_post_meta' )
+			->once()
+			->with( 123, '_expiration_date', '2025-12-31' );
+		Functions\expect( 'delete_post_meta' )->never();
+
+		$this->expiration->save_meta( 123 );
+
+		unset( $_POST['eql_expiration_nonce'], $_POST['eql_expiration_date'] );
+	}
+
+	public function test_save_meta_deletes_post_meta_when_date_is_empty(): void {
+		$_POST['eql_expiration_nonce'] = 'valid-nonce';
+		$_POST['eql_expiration_date']  = '';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'delete_post_meta' )
+			->once()
+			->with( 123, '_expiration_date' );
+		Functions\expect( 'update_post_meta' )->never();
+
+		$this->expiration->save_meta( 123 );
+
+		unset( $_POST['eql_expiration_nonce'], $_POST['eql_expiration_date'] );
+	}
+
+	public function test_save_meta_does_nothing_when_nonce_is_missing(): void {
+		unset( $_POST['eql_expiration_nonce'] );
+		$_POST['eql_expiration_date'] = '2025-12-31';
+
+		Functions\expect( 'update_post_meta' )->never();
+		Functions\expect( 'delete_post_meta' )->never();
+
+		$this->expiration->save_meta( 123 );
+
+		unset( $_POST['eql_expiration_date'] );
+	}
+
+	public function test_save_meta_does_nothing_when_nonce_is_invalid(): void {
+		$_POST['eql_expiration_nonce'] = 'bad-nonce';
+		$_POST['eql_expiration_date']  = '2025-12-31';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( false );
+		Functions\expect( 'update_post_meta' )->never();
+		Functions\expect( 'delete_post_meta' )->never();
+
+		$this->expiration->save_meta( 123 );
+
+		unset( $_POST['eql_expiration_nonce'], $_POST['eql_expiration_date'] );
+	}
 }
