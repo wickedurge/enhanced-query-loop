@@ -9,6 +9,14 @@
 		"test:js": "wp-scripts test-unit-js"
 	},
 	"devDependencies": {
+		"@testing-library/jest-dom": "^6.9.1",
+		"@testing-library/react": "^16.3.2",
+		"@testing-library/user-event": "^14.6.1",
+		"@wordpress/block-editor": "^15.17.0",
+		"@wordpress/blocks": "^15.17.0",
+		"@wordpress/components": "^32.6.0",
+		"@wordpress/hooks": "^4.44.0",
+		"@wordpress/i18n": "^6.17.0",
 		"@wordpress/scripts": "^30.0.0"
 	}
 }
