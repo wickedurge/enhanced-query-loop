@@ -29,6 +29,7 @@ class HomepageMetaTest extends TestCase {
 			->with( 'post', \Mockery::any(), \Mockery::any() );
 
 		$this->homepage_meta->register_meta();
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_register_meta_registers_correct_field_keys(): void {
@@ -60,6 +61,7 @@ class HomepageMetaTest extends TestCase {
 			);
 
 		$this->homepage_meta->register_meta();
+		$this->addToAssertionCount( 1 );
 	}
 
 	// -------------------------------------------------------------------------
@@ -73,6 +75,7 @@ class HomepageMetaTest extends TestCase {
 		Functions\expect( 'delete_post_meta' )->never();
 
 		$this->homepage_meta->save_meta( 1 );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_save_meta_bails_when_nonce_invalid(): void {
@@ -87,6 +90,7 @@ class HomepageMetaTest extends TestCase {
 		$this->homepage_meta->save_meta( 1 );
 
 		unset( $_POST['eql_homepage_nonce'] );
+		$this->addToAssertionCount( 1 );
 	}
 
 	/**
@@ -107,6 +111,7 @@ class HomepageMetaTest extends TestCase {
 		$this->homepage_meta->save_meta( 1 );
 
 		unset( $_POST['eql_homepage_nonce'] );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_save_meta_bails_when_no_capability(): void {
@@ -122,6 +127,7 @@ class HomepageMetaTest extends TestCase {
 		$this->homepage_meta->save_meta( 1 );
 
 		unset( $_POST['eql_homepage_nonce'] );
+		$this->addToAssertionCount( 1 );
 	}
 
 	// -------------------------------------------------------------------------
@@ -147,6 +153,7 @@ class HomepageMetaTest extends TestCase {
 
 		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
 		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'] );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_save_meta_saves_all_three_fields_when_all_set(): void {
@@ -173,6 +180,7 @@ class HomepageMetaTest extends TestCase {
 
 		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
 		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'] );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_save_meta_sets_button_text_to_read_more_when_url_set_but_text_empty(): void {
@@ -199,6 +207,7 @@ class HomepageMetaTest extends TestCase {
 
 		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
 		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'] );
+		$this->addToAssertionCount( 1 );
 	}
 
 	// -------------------------------------------------------------------------
@@ -219,6 +228,7 @@ class HomepageMetaTest extends TestCase {
 			);
 
 		$this->homepage_meta->add_meta_box();
+		$this->addToAssertionCount( 1 );
 	}
 
 	// -------------------------------------------------------------------------
@@ -240,6 +250,7 @@ class HomepageMetaTest extends TestCase {
 			);
 
 		$this->homepage_meta->enqueue_scripts( 'post.php' );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_enqueue_scripts_enqueues_on_new_post_screen(): void {
@@ -251,12 +262,14 @@ class HomepageMetaTest extends TestCase {
 			->with( 'eql-homepage-meta-validation', \Mockery::any(), \Mockery::any(), \Mockery::any(), \Mockery::any() );
 
 		$this->homepage_meta->enqueue_scripts( 'post-new.php' );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_enqueue_scripts_does_not_enqueue_on_other_screens(): void {
 		Functions\expect( 'wp_enqueue_script' )->never();
 
 		$this->homepage_meta->enqueue_scripts( 'edit.php' );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_enqueue_scripts_does_not_enqueue_on_page_edit_screen(): void {
@@ -266,5 +279,6 @@ class HomepageMetaTest extends TestCase {
 		Functions\expect( 'wp_enqueue_script' )->never();
 
 		$this->homepage_meta->enqueue_scripts( 'post.php' );
+		$this->addToAssertionCount( 1 );
 	}
 }

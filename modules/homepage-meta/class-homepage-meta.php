@@ -113,7 +113,7 @@ class EQL_Homepage_Meta {
 				name="eql_homepage_button_url"
 				value="<?php echo esc_attr( $button_url ); ?>"
 				style="width:100%;margin-top:.25em;"
-				<?php echo empty( $button_text ) ? 'disabled' : ''; ?>
+				<?php echo empty( $button_text ) ? 'disabled="disabled"' : ''; ?>
 			>
 			<span class="description">
 				<?php esc_html_e( 'Required when Button Text is set.', 'enhanced-query-loop' ); ?>

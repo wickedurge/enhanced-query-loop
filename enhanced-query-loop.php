@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Enhanced Query Loop
- * Description:       Extends the WordPress Query Loop block with additional filtering capabilities, starting with post expiration.
+ * Description:       Extends the WordPress Query Loop block with additional filtering capabilities including post expiration and homepage meta fields.
  * Version:           1.0.0
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
