@@ -187,6 +187,7 @@ class HomepageMetaTest extends TestCase {
 		Functions\expect( 'current_user_can' )->once()->andReturn( true );
 		Functions\expect( 'wp_kses_post' )->andReturnFirstArg();
 		Functions\expect( 'esc_url_raw' )->andReturnFirstArg();
+		Functions\expect( '__' )->andReturnFirstArg();
 		Functions\expect( 'delete_post_meta' )
 			->once()->with( 1, '_eql_homepage_excerpt' );
 		Functions\expect( 'update_post_meta' )

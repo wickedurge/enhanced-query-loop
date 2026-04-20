@@ -84,7 +84,7 @@ class EQL_Homepage_Meta {
 
 		// If URL is set but text is missing, default to "Read More"
 		if ( ! empty( $button_url ) && empty( $button_text ) ) {
-			$button_text = 'Read More';
+			$button_text = __( 'Read More', 'enhanced-query-loop' );
 		}
 
 		if ( empty( $excerpt ) ) {
