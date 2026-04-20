@@ -226,6 +226,9 @@ class HomepageMetaTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	public function test_enqueue_scripts_enqueues_on_post_edit_screen(): void {
+		$screen = new \stdClass();
+		$screen->post_type = 'post';
+		Functions\expect( 'get_current_screen' )->once()->andReturn( $screen );
 		Functions\expect( 'wp_enqueue_script' )
 			->once()
 			->with(
@@ -240,6 +243,9 @@ class HomepageMetaTest extends TestCase {
 	}
 
 	public function test_enqueue_scripts_enqueues_on_new_post_screen(): void {
+		$screen = new \stdClass();
+		$screen->post_type = 'post';
+		Functions\expect( 'get_current_screen' )->once()->andReturn( $screen );
 		Functions\expect( 'wp_enqueue_script' )
 			->once()
 			->with( 'eql-homepage-meta-validation', \Mockery::any(), \Mockery::any(), \Mockery::any(), \Mockery::any() );
@@ -251,5 +257,14 @@ class HomepageMetaTest extends TestCase {
 		Functions\expect( 'wp_enqueue_script' )->never();
 
 		$this->homepage_meta->enqueue_scripts( 'edit.php' );
+	}
+
+	public function test_enqueue_scripts_does_not_enqueue_on_page_edit_screen(): void {
+		$screen = new \stdClass();
+		$screen->post_type = 'page';
+		Functions\expect( 'get_current_screen' )->once()->andReturn( $screen );
+		Functions\expect( 'wp_enqueue_script' )->never();
+
+		$this->homepage_meta->enqueue_scripts( 'post.php' );
 	}
 }

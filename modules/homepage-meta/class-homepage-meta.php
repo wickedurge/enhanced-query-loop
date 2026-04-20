@@ -181,6 +181,11 @@ class EQL_Homepage_Meta {
 			return;
 		}
 
+		$screen = get_current_screen();
+		if ( ! $screen || $screen->post_type !== 'post' ) {
+			return;
+		}
+
 		wp_enqueue_script(
 			'eql-homepage-meta-validation',
 			EQL_PLUGIN_URL . 'modules/homepage-meta/js/validation.js',
