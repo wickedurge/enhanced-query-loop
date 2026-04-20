@@ -9,3 +9,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once dirname( __DIR__ ) . '/modules/expiration/class-expiration.php';
 require_once dirname( __DIR__ ) . '/modules/query-variation/class-query-variation.php';
+require_once dirname( __DIR__ ) . '/modules/homepage-meta/class-homepage-meta.php';
