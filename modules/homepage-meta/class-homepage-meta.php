@@ -47,9 +47,79 @@ class EQL_Homepage_Meta {
 	}
 
 	public function add_meta_box(): void {
+		add_meta_box(
+			'eql_homepage_meta',
+			__( 'Homepage Display', 'enhanced-query-loop' ),
+			[ $this, 'render_meta_box_html' ],
+			'post',
+			'normal',
+			'default'
+		);
 	}
 
 	public function render_meta_box_html( \WP_Post $post ): void {
+		$excerpt     = get_post_meta( $post->ID, '_eql_homepage_excerpt', true );
+		$button_text = get_post_meta( $post->ID, '_eql_homepage_button_text', true );
+		$button_url  = get_post_meta( $post->ID, '_eql_homepage_button_url', true );
+
+		wp_nonce_field( 'eql_save_homepage_meta', 'eql_homepage_nonce' );
+		?>
+		<p>
+			<label for="eql_homepage_excerpt">
+				<strong><?php esc_html_e( 'Homepage Excerpt', 'enhanced-query-loop' ); ?></strong>
+			</label>
+		</p>
+		<p class="description">
+			<?php esc_html_e( 'Optional. Used in place of the standard excerpt on the homepage.', 'enhanced-query-loop' ); ?>
+		</p>
+		<?php
+		wp_editor(
+			$excerpt ?: '',
+			'eql_homepage_excerpt',
+			[
+				'media_buttons' => false,
+				'textarea_name' => 'eql_homepage_excerpt',
+				'textarea_rows' => 6,
+				'tinymce'       => [
+					'toolbar1' => 'bold,italic,underline,separator,link,unlink,separator,undo,redo',
+					'toolbar2' => '',
+				],
+				'quicktags'     => [ 'buttons' => 'strong,em,link,ul,ol,li,close' ],
+			]
+		);
+		?>
+		<p style="margin-top:1em;">
+			<label for="eql_homepage_button_text">
+				<strong><?php esc_html_e( 'Button Text', 'enhanced-query-loop' ); ?></strong>
+			</label><br>
+			<input
+				type="text"
+				id="eql_homepage_button_text"
+				name="eql_homepage_button_text"
+				value="<?php echo esc_attr( $button_text ); ?>"
+				style="width:100%;margin-top:.25em;"
+			>
+			<span class="description">
+				<?php esc_html_e( 'Optional. If set, a button URL must also be provided.', 'enhanced-query-loop' ); ?>
+			</span>
+		</p>
+		<p>
+			<label for="eql_homepage_button_url">
+				<strong><?php esc_html_e( 'Button URL', 'enhanced-query-loop' ); ?></strong>
+			</label><br>
+			<input
+				type="url"
+				id="eql_homepage_button_url"
+				name="eql_homepage_button_url"
+				value="<?php echo esc_attr( $button_url ); ?>"
+				style="width:100%;margin-top:.25em;"
+				<?php echo empty( $button_text ) ? 'disabled' : ''; ?>
+			>
+			<span class="description">
+				<?php esc_html_e( 'Required when Button Text is set.', 'enhanced-query-loop' ); ?>
+			</span>
+		</p>
+		<?php
 	}
 
 	public function save_meta( int $post_id ): void {
@@ -107,5 +177,16 @@ class EQL_Homepage_Meta {
 	}
 
 	public function enqueue_scripts( string $hook_suffix ): void {
+		if ( $hook_suffix !== 'post.php' && $hook_suffix !== 'post-new.php' ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'eql-homepage-meta-validation',
+			EQL_PLUGIN_URL . 'modules/homepage-meta/js/validation.js',
+			[],
+			EQL_VERSION,
+			true
+		);
 	}
 }

@@ -200,4 +200,56 @@ class HomepageMetaTest extends TestCase {
 		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
 		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'] );
 	}
+
+	// -------------------------------------------------------------------------
+	// Meta box registration
+	// -------------------------------------------------------------------------
+
+	public function test_add_meta_box_registers_with_correct_args(): void {
+		Functions\expect( '__' )->andReturnFirstArg();
+		Functions\expect( 'add_meta_box' )
+			->once()
+			->with(
+				'eql_homepage_meta',
+				\Mockery::type( 'string' ),
+				\Mockery::any(),
+				'post',
+				'normal',
+				'default'
+			);
+
+		$this->homepage_meta->add_meta_box();
+	}
+
+	// -------------------------------------------------------------------------
+	// Script enqueue
+	// -------------------------------------------------------------------------
+
+	public function test_enqueue_scripts_enqueues_on_post_edit_screen(): void {
+		Functions\expect( 'wp_enqueue_script' )
+			->once()
+			->with(
+				'eql-homepage-meta-validation',
+				\Mockery::any(),
+				[],
+				\Mockery::any(),
+				true
+			);
+
+		$this->homepage_meta->enqueue_scripts( 'post.php' );
+	}
+
+	public function test_enqueue_scripts_enqueues_on_new_post_screen(): void {
+		Functions\expect( 'wp_enqueue_script' )
+			->once()
+			->with( 'eql-homepage-meta-validation', \Mockery::any(), \Mockery::any(), \Mockery::any(), \Mockery::any() );
+
+		$this->homepage_meta->enqueue_scripts( 'post-new.php' );
+	}
+
+	public function test_enqueue_scripts_does_not_enqueue_on_other_screens(): void {
+		Functions\expect( 'wp_enqueue_script' )->never();
+
+		$this->homepage_meta->enqueue_scripts( 'edit.php' );
+	}
 }
