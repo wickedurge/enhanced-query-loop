@@ -61,4 +61,142 @@ class HomepageMetaTest extends TestCase {
 
 		$this->homepage_meta->register_meta();
 	}
+
+	// -------------------------------------------------------------------------
+	// Save meta — bail conditions
+	// -------------------------------------------------------------------------
+
+	public function test_save_meta_bails_when_nonce_missing(): void {
+		unset( $_POST['eql_homepage_nonce'] );
+
+		Functions\expect( 'update_post_meta' )->never();
+		Functions\expect( 'delete_post_meta' )->never();
+
+		$this->homepage_meta->save_meta( 1 );
+	}
+
+	public function test_save_meta_bails_when_nonce_invalid(): void {
+		$_POST['eql_homepage_nonce'] = 'bad-nonce';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( false );
+		Functions\expect( 'update_post_meta' )->never();
+		Functions\expect( 'delete_post_meta' )->never();
+
+		$this->homepage_meta->save_meta( 1 );
+
+		unset( $_POST['eql_homepage_nonce'] );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_save_meta_bails_on_autosave(): void {
+		$_POST['eql_homepage_nonce'] = 'valid-nonce';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'update_post_meta' )->never();
+		Functions\expect( 'delete_post_meta' )->never();
+
+		define( 'DOING_AUTOSAVE', true );
+
+		$this->homepage_meta->save_meta( 1 );
+
+		unset( $_POST['eql_homepage_nonce'] );
+	}
+
+	public function test_save_meta_bails_when_no_capability(): void {
+		$_POST['eql_homepage_nonce'] = 'valid-nonce';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'current_user_can' )->once()->andReturn( false );
+		Functions\expect( 'update_post_meta' )->never();
+		Functions\expect( 'delete_post_meta' )->never();
+
+		$this->homepage_meta->save_meta( 1 );
+
+		unset( $_POST['eql_homepage_nonce'] );
+	}
+
+	// -------------------------------------------------------------------------
+	// Save meta — field storage
+	// -------------------------------------------------------------------------
+
+	public function test_save_meta_deletes_all_fields_when_all_empty(): void {
+		$_POST['eql_homepage_nonce']       = 'valid-nonce';
+		$_POST['eql_homepage_excerpt']     = '';
+		$_POST['eql_homepage_button_text'] = '';
+		$_POST['eql_homepage_button_url']  = '';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'wp_kses_post' )->andReturnFirstArg();
+		Functions\expect( 'esc_url_raw' )->andReturnFirstArg();
+		Functions\expect( 'delete_post_meta' )->times( 3 );
+		Functions\expect( 'update_post_meta' )->never();
+
+		$this->homepage_meta->save_meta( 1 );
+
+		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
+		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'] );
+	}
+
+	public function test_save_meta_saves_all_three_fields_when_all_set(): void {
+		$_POST['eql_homepage_nonce']       = 'valid-nonce';
+		$_POST['eql_homepage_excerpt']     = '<p>Great article.</p>';
+		$_POST['eql_homepage_button_text'] = 'Learn More';
+		$_POST['eql_homepage_button_url']  = 'https://example.com';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'wp_kses_post' )->andReturnFirstArg();
+		Functions\expect( 'esc_url_raw' )->andReturnFirstArg();
+		Functions\expect( 'update_post_meta' )
+			->once()->with( 1, '_eql_homepage_excerpt', '<p>Great article.</p>' );
+		Functions\expect( 'update_post_meta' )
+			->once()->with( 1, '_eql_homepage_button_text', 'Learn More' );
+		Functions\expect( 'update_post_meta' )
+			->once()->with( 1, '_eql_homepage_button_url', 'https://example.com' );
+		Functions\expect( 'delete_post_meta' )->never();
+
+		$this->homepage_meta->save_meta( 1 );
+
+		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
+		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'] );
+	}
+
+	public function test_save_meta_sets_button_text_to_read_more_when_url_set_but_text_empty(): void {
+		$_POST['eql_homepage_nonce']       = 'valid-nonce';
+		$_POST['eql_homepage_excerpt']     = '';
+		$_POST['eql_homepage_button_text'] = '';
+		$_POST['eql_homepage_button_url']  = 'https://example.com';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'wp_kses_post' )->andReturnFirstArg();
+		Functions\expect( 'esc_url_raw' )->andReturnFirstArg();
+		Functions\expect( 'delete_post_meta' )
+			->once()->with( 1, '_eql_homepage_excerpt' );
+		Functions\expect( 'update_post_meta' )
+			->once()->with( 1, '_eql_homepage_button_text', 'Read More' );
+		Functions\expect( 'update_post_meta' )
+			->once()->with( 1, '_eql_homepage_button_url', 'https://example.com' );
+
+		$this->homepage_meta->save_meta( 1 );
+
+		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
+		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'] );
+	}
 }
