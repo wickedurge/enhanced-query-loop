@@ -1,0 +1,24 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "eql/featured-image",
+    "version": "1.0.0",
+    "title": "EQL Featured Image",
+    "category": "theme",
+    "description": "Displays the post featured image at 3:2 with a blurred background fill.",
+    "attributes": {
+        "className": {
+            "type": "string"
+        }
+    },
+    "usesContext": [ "postId", "postType" ],
+    "supports": {
+        "html": false,
+        "spacing": {
+            "margin": true
+        }
+    },
+    "textdomain": "enhanced-query-loop",
+    "editorScript": "file:./index.js",
+    "style": "file:./style-index.css"
+}

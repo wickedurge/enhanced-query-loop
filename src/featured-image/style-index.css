@@ -1,0 +1,25 @@
+.eql-featured-image {
+	position: relative;
+	aspect-ratio: 3 / 2;
+	overflow: hidden;
+	margin: 0;
+	padding: 0;
+}
+
+.eql-featured-image__bg {
+	position: absolute;
+	inset: -5%;
+	width: 110%;
+	height: 110%;
+	object-fit: cover;
+	filter: blur(20px);
+}
+
+.eql-featured-image__fg {
+	position: relative;
+	z-index: 1;
+	object-fit: contain;
+	width: 100%;
+	height: 100%;
+	display: block;
+}
