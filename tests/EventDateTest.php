@@ -90,6 +90,9 @@ class EventDateTest extends TestCase {
 		unset( $_POST['eql_event_date_nonce'], $_POST['eql_event_date'] );
 	}
 
+	/**
+	 * @runInSeparateProcess
+	 */
 	public function test_save_meta_does_nothing_during_autosave(): void {
 		$_POST['eql_event_date_nonce'] = 'valid-nonce';
 		$_POST['eql_event_date']       = '2026-09-15T19:00';
