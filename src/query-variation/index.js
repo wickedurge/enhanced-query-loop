@@ -57,6 +57,16 @@ export function EnhancedInspectorControls( { query, setAttributes } ) {
 			checked: !! query?.hideExpired,
 			onChange: ( value ) =>
 				setAttributes( { query: { ...query, hideExpired: value } } ),
+		} ),
+		createElement( ToggleControl, {
+			label: __( 'Sort by event date (soonest first)', 'enhanced-query-loop' ),
+			help: __(
+				'Order posts by their event date, soonest first. Posts without an event date are placed last.',
+				'enhanced-query-loop'
+			),
+			checked: !! query?.sortByEventDate,
+			onChange: ( value ) =>
+				setAttributes( { query: { ...query, sortByEventDate: value } } ),
 		} )
 	);
 }
