@@ -10,6 +10,9 @@ class EQL_Event_Date {
 		add_action( 'init', [ $this, 'register_meta' ] );
 		add_action( 'add_meta_boxes', [ $this, 'add_meta_box' ], 10, 2 );
 		add_action( 'save_post_post', [ $this, 'save_meta' ] );
+		add_filter( 'query_loop_block_query_vars', [ $this, 'filter_sort_by_event_date' ], 10, 3 );
+		add_filter( 'posts_join', [ $this, 'add_event_date_join' ], 10, 2 );
+		add_filter( 'posts_orderby', [ $this, 'order_by_event_date' ], 10, 2 );
 	}
 
 	public function register_meta(): void {
@@ -95,5 +98,37 @@ class EQL_Event_Date {
 				sanitize_text_field( wp_unslash( $_POST['eql_event_date'] ) )
 			);
 		}
+	}
+
+	public function filter_sort_by_event_date( array $query_vars, \WP_Block $block, int $page ): array {
+		$query_context = $block->context['query'] ?? [];
+
+		if ( empty( $query_context['sortByEventDate'] ) ) {
+			return $query_vars;
+		}
+
+		$query_vars['eql_sort_by_event_date'] = true;
+
+		return $query_vars;
+	}
+
+	public function add_event_date_join( string $join, \WP_Query $query ): string {
+		if ( empty( $query->get( 'eql_sort_by_event_date' ) ) ) {
+			return $join;
+		}
+
+		global $wpdb;
+
+		$join .= " LEFT JOIN {$wpdb->postmeta} AS eql_event_date ON ( {$wpdb->posts}.ID = eql_event_date.post_id AND eql_event_date.meta_key = '_event_date' )";
+
+		return $join;
+	}
+
+	public function order_by_event_date( string $orderby, \WP_Query $query ): string {
+		if ( empty( $query->get( 'eql_sort_by_event_date' ) ) ) {
+			return $orderby;
+		}
+
+		return 'eql_event_date.meta_value IS NULL ASC, eql_event_date.meta_value ASC';
 	}
 }
