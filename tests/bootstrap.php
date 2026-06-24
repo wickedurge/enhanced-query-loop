@@ -18,3 +18,4 @@ if ( ! defined( 'EQL_VERSION' ) ) {
 require_once dirname( __DIR__ ) . '/modules/expiration/class-expiration.php';
 require_once dirname( __DIR__ ) . '/modules/query-variation/class-query-variation.php';
 require_once dirname( __DIR__ ) . '/modules/homepage-meta/class-homepage-meta.php';
+require_once dirname( __DIR__ ) . '/modules/event-date/class-event-date.php';
