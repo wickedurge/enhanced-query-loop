@@ -1,11 +1,15 @@
 {
 	"name": "enhanced-query-loop",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Enhanced Query Loop WordPress plugin",
 	"private": true,
 	"scripts": {
-		"build": "wp-scripts build src/query-variation/index.js --output-path=build/query-variation",
-		"start": "wp-scripts start src/query-variation/index.js --output-path=build/query-variation",
+		"build:query": "wp-scripts build src/query-variation/index.js --output-path=build/query-variation",
+		"build:meta": "wp-scripts build src/homepage-meta-display/index.js --output-path=build/homepage-meta-display",
+		"build:featured": "wp-scripts build src/featured-image/index.js --output-path=build/featured-image",
+		"postbuild": "cp src/query-variation/block.json build/query-variation/block.json && cp src/homepage-meta-display/block.json build/homepage-meta-display/block.json && cp src/featured-image/block.json build/featured-image/block.json",
+		"build": "npm run build:query && npm run build:meta && npm run build:featured && npm run postbuild",
+		"start": "wp-scripts start src/query-variation/index.js src/homepage-meta-display/index.js src/featured-image/index.js --output-path=build",
 		"test:js": "wp-scripts test-unit-js"
 	},
 	"devDependencies": {
