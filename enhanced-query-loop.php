@@ -22,9 +22,11 @@ define( 'EQL_VERSION', '1.0.0' );
 require_once EQL_PLUGIN_DIR . 'modules/expiration/class-expiration.php';
 require_once EQL_PLUGIN_DIR . 'modules/query-variation/class-query-variation.php';
 require_once EQL_PLUGIN_DIR . 'modules/homepage-meta/class-homepage-meta.php';
+require_once EQL_PLUGIN_DIR . 'modules/event-date/class-event-date.php';
 
 add_action( 'plugins_loaded', function () {
 	new EQL_Expiration();
 	new EQL_Query_Variation();
 	new EQL_Homepage_Meta();
+	new EQL_Event_Date();
 } );
