@@ -8,6 +8,7 @@ class EQL_Homepage_Meta {
 
 	public function __construct() {
 		add_action( 'init', [ $this, 'register_meta' ] );
+		add_action( 'init', [ $this, 'register_block' ] );
 		add_action( 'add_meta_boxes', [ $this, 'add_meta_box' ] );
 		add_action( 'save_post_post', [ $this, 'save_meta' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_scripts' ] );
@@ -44,6 +45,76 @@ class EQL_Homepage_Meta {
 				'sanitize_callback' => 'esc_url_raw',
 			] )
 		);
+
+		register_post_meta(
+			'post',
+			'_eql_blur_disabled',
+			array_merge( $common, [
+				'type' => 'boolean',
+			] )
+		);
+	}
+
+	/**
+	 * Registers the homepage meta display block.
+	 */
+	public function register_block(): void {
+		register_block_type(
+			EQL_PLUGIN_DIR . 'build/homepage-meta-display',
+			[
+				'render_callback' => [ $this, 'render_homepage_meta_display' ],
+			]
+		);
+	}
+
+	/**
+	 * Renders the homepage meta display block on the frontend.
+	 *
+	 * @param array     $attributes Block attributes.
+	 * @param string    $content    Block content.
+	 * @param \WP_Block $block      Block instance.
+	 *
+	 * @return string
+	 */
+	public function render_homepage_meta_display( array $attributes, string $content, \WP_Block $block ): string {
+		$post_id = $block->context['postId'] ?? get_the_ID();
+
+		if ( ! $post_id ) {
+			return '';
+		}
+
+		$excerpt     = get_post_meta( $post_id, '_eql_homepage_excerpt', true );
+		$button_text = get_post_meta( $post_id, '_eql_homepage_button_text', true );
+		$button_url  = get_post_meta( $post_id, '_eql_homepage_button_url', true );
+
+		if ( empty( $excerpt ) && empty( $button_text ) ) {
+			return '';
+		}
+
+		$class_name = 'eql-homepage-meta-display';
+		if ( ! empty( $attributes['className'] ) ) {
+			$class_name .= ' ' . $attributes['className'];
+		}
+
+		ob_start();
+		?>
+		<div class="<?php echo esc_attr( $class_name ); ?>">
+			<?php if ( ! empty( $excerpt ) ) : ?>
+				<div class="eql-homepage-excerpt">
+					<?php echo wp_kses_post( $excerpt ); ?>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( ! empty( $button_url ) && ! empty( $button_text ) ) : ?>
+				<div class="wp-block-button eql-homepage-button">
+					<a class="wp-block-button__link" href="<?php echo esc_url( $button_url ); ?>">
+						<?php echo esc_html( $button_text ); ?>
+					</a>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
+		return ob_get_clean();
 	}
 
 	public function add_meta_box(): void {
@@ -58,9 +129,10 @@ class EQL_Homepage_Meta {
 	}
 
 	public function render_meta_box_html( \WP_Post $post ): void {
-		$excerpt     = get_post_meta( $post->ID, '_eql_homepage_excerpt', true );
-		$button_text = get_post_meta( $post->ID, '_eql_homepage_button_text', true );
-		$button_url  = get_post_meta( $post->ID, '_eql_homepage_button_url', true );
+		$excerpt        = get_post_meta( $post->ID, '_eql_homepage_excerpt', true );
+		$button_text    = get_post_meta( $post->ID, '_eql_homepage_button_text', true );
+		$button_url     = get_post_meta( $post->ID, '_eql_homepage_button_url', true );
+		$blur_disabled  = get_post_meta( $post->ID, '_eql_blur_disabled', true );
 
 		wp_nonce_field( 'eql_save_homepage_meta', 'eql_homepage_nonce' );
 		?>
@@ -119,6 +191,18 @@ class EQL_Homepage_Meta {
 				<?php esc_html_e( 'Required when Button Text is set.', 'enhanced-query-loop' ); ?>
 			</span>
 		</p>
+		<p style="margin-top:1em;">
+			<label for="eql_blur_disabled">
+				<input
+					type="checkbox"
+					id="eql_blur_disabled"
+					name="eql_blur_disabled"
+					value="1"
+					<?php checked( $blur_disabled ); ?>
+				>
+				<?php esc_html_e( 'Disable background blur', 'enhanced-query-loop' ); ?>
+			</label>
+		</p>
 		<?php
 	}
 
@@ -173,6 +257,12 @@ class EQL_Homepage_Meta {
 			delete_post_meta( $post_id, '_eql_homepage_button_url' );
 		} else {
 			update_post_meta( $post_id, '_eql_homepage_button_url', $button_url );
+		}
+
+		if ( empty( $_POST['eql_blur_disabled'] ) ) {
+			delete_post_meta( $post_id, '_eql_blur_disabled' );
+		} else {
+			update_post_meta( $post_id, '_eql_blur_disabled', true );
 		}
 	}
 

@@ -23,9 +23,9 @@ class HomepageMetaTest extends TestCase {
 	// Meta registration
 	// -------------------------------------------------------------------------
 
-	public function test_register_meta_registers_all_three_fields(): void {
+	public function test_register_meta_registers_all_four_fields(): void {
 		Functions\expect( 'register_post_meta' )
-			->times( 3 )
+			->times( 4 )
 			->with( 'post', \Mockery::any(), \Mockery::any() );
 
 		$this->homepage_meta->register_meta();
@@ -36,7 +36,7 @@ class HomepageMetaTest extends TestCase {
 		$registered = [];
 
 		Functions\expect( 'register_post_meta' )
-			->times( 3 )
+			->times( 4 )
 			->andReturnUsing( function( $type, $key ) use ( &$registered ) {
 				$registered[] = $key;
 				return true;
@@ -47,11 +47,12 @@ class HomepageMetaTest extends TestCase {
 		$this->assertContains( '_eql_homepage_excerpt', $registered );
 		$this->assertContains( '_eql_homepage_button_text', $registered );
 		$this->assertContains( '_eql_homepage_button_url', $registered );
+		$this->assertContains( '_eql_blur_disabled', $registered );
 	}
 
 	public function test_register_meta_sets_show_in_rest_true_for_all_fields(): void {
 		Functions\expect( 'register_post_meta' )
-			->times( 3 )
+			->times( 4 )
 			->with(
 				'post',
 				\Mockery::any(),
@@ -146,7 +147,7 @@ class HomepageMetaTest extends TestCase {
 		Functions\expect( 'current_user_can' )->once()->andReturn( true );
 		Functions\expect( 'wp_kses_post' )->andReturnFirstArg();
 		Functions\expect( 'esc_url_raw' )->andReturnFirstArg();
-		Functions\expect( 'delete_post_meta' )->times( 3 );
+		Functions\expect( 'delete_post_meta' )->times( 4 );
 		Functions\expect( 'update_post_meta' )->never();
 
 		$this->homepage_meta->save_meta( 1 );
@@ -174,7 +175,8 @@ class HomepageMetaTest extends TestCase {
 			->once()->with( 1, '_eql_homepage_button_text', 'Learn More' );
 		Functions\expect( 'update_post_meta' )
 			->once()->with( 1, '_eql_homepage_button_url', 'https://example.com' );
-		Functions\expect( 'delete_post_meta' )->never();
+		Functions\expect( 'delete_post_meta' )
+			->once()->with( 1, '_eql_blur_disabled' );
 
 		$this->homepage_meta->save_meta( 1 );
 
@@ -198,10 +200,62 @@ class HomepageMetaTest extends TestCase {
 		Functions\expect( '__' )->andReturnFirstArg();
 		Functions\expect( 'delete_post_meta' )
 			->once()->with( 1, '_eql_homepage_excerpt' );
+		Functions\expect( 'delete_post_meta' )
+			->once()->with( 1, '_eql_blur_disabled' );
 		Functions\expect( 'update_post_meta' )
 			->once()->with( 1, '_eql_homepage_button_text', 'Read More' );
 		Functions\expect( 'update_post_meta' )
 			->once()->with( 1, '_eql_homepage_button_url', 'https://example.com' );
+
+		$this->homepage_meta->save_meta( 1 );
+
+		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
+		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'] );
+		$this->addToAssertionCount( 1 );
+	}
+
+	public function test_save_meta_saves_blur_disabled_when_checkbox_checked(): void {
+		$_POST['eql_homepage_nonce']       = 'valid-nonce';
+		$_POST['eql_homepage_excerpt']     = '';
+		$_POST['eql_homepage_button_text'] = '';
+		$_POST['eql_homepage_button_url']  = '';
+		$_POST['eql_blur_disabled']        = '1';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'wp_kses_post' )->andReturnFirstArg();
+		Functions\expect( 'esc_url_raw' )->andReturnFirstArg();
+		Functions\expect( 'delete_post_meta' )->times( 3 );
+		Functions\expect( 'update_post_meta' )
+			->once()->with( 1, '_eql_blur_disabled', true );
+
+		$this->homepage_meta->save_meta( 1 );
+
+		unset( $_POST['eql_homepage_nonce'], $_POST['eql_homepage_excerpt'],
+		       $_POST['eql_homepage_button_text'], $_POST['eql_homepage_button_url'],
+		       $_POST['eql_blur_disabled'] );
+		$this->addToAssertionCount( 1 );
+	}
+
+	public function test_save_meta_deletes_blur_disabled_when_checkbox_unchecked(): void {
+		// Other three fields set so they trigger update_post_meta (not delete),
+		// leaving _eql_blur_disabled as the only delete_post_meta call.
+		$_POST['eql_homepage_nonce']       = 'valid-nonce';
+		$_POST['eql_homepage_excerpt']     = '<p>Content</p>';
+		$_POST['eql_homepage_button_text'] = 'Click';
+		$_POST['eql_homepage_button_url']  = 'https://example.com';
+
+		Functions\expect( 'sanitize_text_field' )->andReturnFirstArg();
+		Functions\expect( 'wp_unslash' )->andReturnFirstArg();
+		Functions\expect( 'wp_verify_nonce' )->once()->andReturn( 1 );
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'wp_kses_post' )->andReturnFirstArg();
+		Functions\expect( 'esc_url_raw' )->andReturnFirstArg();
+		Functions\expect( 'delete_post_meta' )
+			->once()->with( 1, '_eql_blur_disabled' );
+		Functions\expect( 'update_post_meta' )->times( 3 );
 
 		$this->homepage_meta->save_meta( 1 );
 

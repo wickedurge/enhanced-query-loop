@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "eql/homepage-meta-display",
+	"version": "1.0.1",
+	"title": "Homepage Meta Display",
+	"category": "theme",
+	"description": "Displays homepage-specific excerpt and button for a post.",
+	"attributes": {
+		"className": {
+			"type": "string"
+		}
+	},
+	"usesContext": [ "postId", "postType" ],
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		}
+	},
+	"textdomain": "enhanced-query-loop",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css"
+}
