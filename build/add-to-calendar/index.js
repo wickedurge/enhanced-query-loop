@@ -1,0 +1,1 @@
+(()=>{"use strict";const e=window.wp.blocks,o=window.wp.blockEditor,n=window.wp.i18n,t=window.wp.element,r=JSON.parse('{"UU":"eql/add-to-calendar"}');(0,e.registerBlockType)(r.UU,{edit(){const e=(0,o.useBlockProps)();return(0,t.createElement)("a",{...e,href:"#",onClick:e=>e.preventDefault()},(0,n.__)("Add to Calendar","enhanced-query-loop"))}})})();

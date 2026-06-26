@@ -1,0 +1,15 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "eql/add-to-calendar",
+    "version": "1.0.0",
+    "title": "EQL Add to Calendar",
+    "category": "theme",
+    "description": "Outputs an Add to Calendar link for posts that have an event date set.",
+    "usesContext": [ "postId" ],
+    "supports": {
+        "html": false
+    },
+    "textdomain": "enhanced-query-loop",
+    "editorScript": "file:./index.js"
+}

@@ -6,9 +6,10 @@
 	"scripts": {
 		"build:query": "wp-scripts build src/query-variation/index.js --output-path=build/query-variation",
 		"build:meta": "wp-scripts build src/homepage-meta-display/index.js --output-path=build/homepage-meta-display",
-		"postbuild": "cp src/query-variation/block.json build/query-variation/block.json && cp src/homepage-meta-display/block.json build/homepage-meta-display/block.json",
-		"build": "npm run build:query && npm run build:meta && npm run postbuild",
-		"start": "wp-scripts start src/query-variation/index.js src/homepage-meta-display/index.js --output-path=build",
+		"build:calendar": "wp-scripts build src/add-to-calendar/index.js --output-path=build/add-to-calendar",
+		"postbuild": "cp src/query-variation/block.json build/query-variation/block.json && cp src/homepage-meta-display/block.json build/homepage-meta-display/block.json && cp src/add-to-calendar/block.json build/add-to-calendar/block.json",
+		"build": "npm run build:query && npm run build:meta && npm run build:calendar && npm run postbuild",
+		"start": "wp-scripts start src/query-variation/index.js src/homepage-meta-display/index.js src/add-to-calendar/index.js --output-path=build",
 		"test:js": "wp-scripts test-unit-js"
 	},
 	"devDependencies": {

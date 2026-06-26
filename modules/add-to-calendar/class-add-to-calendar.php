@@ -7,8 +7,39 @@ if ( ! defined( 'ABSPATH' ) ) {
 class EQL_Add_To_Calendar {
 
 	public function __construct() {
+		add_action( 'init', [ $this, 'register_block' ] );
 		add_action( 'rest_api_init', [ $this, 'register_rest_routes' ] );
 		add_filter( 'rest_pre_serve_request', [ $this, 'maybe_serve_ics_file' ], 10, 3 );
+	}
+
+	public function register_block(): void {
+		register_block_type(
+			EQL_PLUGIN_DIR . 'build/add-to-calendar',
+			[
+				'render_callback' => [ $this, 'render' ],
+			]
+		);
+	}
+
+	public function render( array $attributes, string $content, \WP_Block $block ): string {
+		$post_id = $block->context['postId'] ?? get_the_ID();
+
+		if ( ! $post_id ) {
+			return '';
+		}
+
+		$event_date = get_post_meta( $post_id, '_event_date', true );
+		if ( empty( $event_date ) ) {
+			return '';
+		}
+
+		$href = rest_url( 'eql/v1/ics/' . $post_id );
+
+		return sprintf(
+			'<a class="eql-add-to-calendar" href="%s">%s</a>',
+			esc_url( $href ),
+			esc_html__( 'Add to Calendar', 'enhanced-query-loop' )
+		);
 	}
 
 	public function register_rest_routes(): void {
