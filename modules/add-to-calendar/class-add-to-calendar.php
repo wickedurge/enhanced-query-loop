@@ -85,6 +85,7 @@ class EQL_Add_To_Calendar {
 		$response = new \WP_REST_Response( $body, 200 );
 		$response->header( 'Content-Type', 'text/calendar; charset=utf-8' );
 		$response->header( 'Content-Disposition', 'attachment; filename="event.ics"' );
+		$response->header( 'Cache-Control', 'no-cache, no-store, must-revalidate' );
 
 		return $response;
 	}
@@ -114,13 +115,14 @@ class EQL_Add_To_Calendar {
 	}
 
 	public function build_ics( int $post_id, string $title, string $dtstart, string $uid ): string {
-		$summary = strtr( $title, [
+		$summary  = strtr( $title, [
 			'\\'  => '\\\\',
 			';'   => '\\;',
 			','   => '\\,',
 			"\n"  => '\\n',
 			"\r"  => '',
 		] );
+		$dtstamp = gmdate( 'Ymd\THis\Z' );
 
 		return implode( "\r\n", [
 			'BEGIN:VCALENDAR',
@@ -128,6 +130,7 @@ class EQL_Add_To_Calendar {
 			'PRODID:-//Enhanced Query Loop//EN',
 			'BEGIN:VEVENT',
 			"UID:$uid",
+			"DTSTAMP:$dtstamp",
 			"SUMMARY:$summary",
 			"DTSTART:$dtstart",
 			'END:VEVENT',

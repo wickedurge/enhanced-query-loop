@@ -95,6 +95,10 @@ class AddToCalendarTest extends TestCase {
 			'text/calendar; charset=utf-8',
 			$result->get_headers()['Content-Type']
 		);
+		$this->assertSame(
+			'no-cache, no-store, must-revalidate',
+			$result->get_headers()['Cache-Control']
+		);
 	}
 
 	public function test_serve_ics_body_contains_summary_and_dtstart(): void {
@@ -112,6 +116,7 @@ class AddToCalendarTest extends TestCase {
 
 		$this->assertStringContainsString( 'SUMMARY:Test Event', $body );
 		$this->assertStringContainsString( 'DTSTART:20260915T190000', $body );
+		$this->assertStringContainsString( 'DTSTAMP:', $body );
 		$this->assertStringContainsString( 'BEGIN:VCALENDAR', $body );
 		$this->assertStringContainsString( 'END:VEVENT', $body );
 	}
