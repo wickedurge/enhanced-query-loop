@@ -6,11 +6,15 @@ import metadata from './block.json';
 
 registerBlockType( metadata.name, {
 	edit() {
-		const blockProps = useBlockProps();
+		const blockProps = useBlockProps( { className: 'wp-block-button' } );
 		return createElement(
-			'a',
-			{ ...blockProps, href: '#', onClick: ( e ) => e.preventDefault() },
-			__( 'Add to Calendar', 'enhanced-query-loop' )
+			'div',
+			blockProps,
+			createElement(
+				'a',
+				{ className: 'wp-block-button__link', href: '#', onClick: ( e ) => e.preventDefault() },
+				__( 'Add to Calendar', 'enhanced-query-loop' )
+			)
 		);
 	},
 } );

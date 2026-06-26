@@ -36,7 +36,7 @@ class EQL_Add_To_Calendar {
 		$href = rest_url( 'eql/v1/ics/' . $post_id );
 
 		return sprintf(
-			'<a class="eql-add-to-calendar" href="%s">%s</a>',
+			'<div class="wp-block-button eql-add-to-calendar"><a class="wp-block-button__link" href="%s">%s</a></div>',
 			esc_url( $href ),
 			esc_html__( 'Add to Calendar', 'enhanced-query-loop' )
 		);
