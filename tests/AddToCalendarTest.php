@@ -143,4 +143,47 @@ class AddToCalendarTest extends TestCase {
 		$body = $this->add_to_calendar->build_ics( 1, 'Event', '20260915T190000', '1@example.com' );
 		$this->assertStringContainsString( "\r\n", $body );
 	}
+
+	// -------------------------------------------------------------------------
+	// maybe_serve_ics_file
+	// -------------------------------------------------------------------------
+
+	public function test_maybe_serve_ics_file_bails_when_route_does_not_match(): void {
+		$request = new WP_REST_Request( [], '/wp/v2/posts' );
+		$result  = new WP_REST_Response( 'data', 200 );
+
+		$out = $this->add_to_calendar->maybe_serve_ics_file( false, $result, $request );
+
+		$this->assertFalse( $out );
+	}
+
+	public function test_maybe_serve_ics_file_bails_when_result_is_wp_error(): void {
+		$request = new WP_REST_Request( [], '/eql/v1/ics/123' );
+		$result  = new WP_Error( 'not_found', 'Not found.', [ 'status' => 404 ] );
+
+		$out = $this->add_to_calendar->maybe_serve_ics_file( false, $result, $request );
+
+		$this->assertFalse( $out );
+	}
+
+	public function test_maybe_serve_ics_file_bails_when_status_is_not_200(): void {
+		$request = new WP_REST_Request( [], '/eql/v1/ics/123' );
+		$result  = new WP_REST_Response( 'data', 201 );
+
+		$out = $this->add_to_calendar->maybe_serve_ics_file( false, $result, $request );
+
+		$this->assertFalse( $out );
+	}
+
+	public function test_maybe_serve_ics_file_returns_true_for_matching_200_response(): void {
+		$request = new WP_REST_Request( [], '/eql/v1/ics/123' );
+		$result  = new WP_REST_Response( 'ICS_CONTENT', 200 );
+		$result->header( 'Content-Type', 'text/calendar; charset=utf-8' );
+
+		ob_start();
+		$out = $this->add_to_calendar->maybe_serve_ics_file( false, $result, $request );
+		ob_end_clean();
+
+		$this->assertTrue( $out );
+	}
 }

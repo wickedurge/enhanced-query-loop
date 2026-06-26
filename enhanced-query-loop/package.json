@@ -1,0 +1,24 @@
+{
+	"name": "enhanced-query-loop",
+	"version": "1.0.0",
+	"description": "Enhanced Query Loop WordPress plugin",
+	"private": true,
+	"scripts": {
+		"build:query": "wp-scripts build src/query-variation/query-variation.js --output-path=build/query-variation",
+		"build:meta": "wp-scripts build src/homepage-meta-display/homepage-meta-display.js --output-path=build/homepage-meta-display",
+		"build": "npm run build:query && npm run build:meta",
+		"start": "wp-scripts start src/query-variation/query-variation.js src/homepage-meta-display/homepage-meta-display.js --output-path=build",
+		"test:js": "wp-scripts test-unit-js"
+	},
+	"devDependencies": {
+		"@testing-library/jest-dom": "^6.9.1",
+		"@testing-library/react": "^16.3.2",
+		"@testing-library/user-event": "^14.6.1",
+		"@wordpress/block-editor": "^15.17.0",
+		"@wordpress/blocks": "^15.17.0",
+		"@wordpress/components": "^32.6.0",
+		"@wordpress/hooks": "^4.44.0",
+		"@wordpress/i18n": "^6.17.0",
+		"@wordpress/scripts": "^30.0.0"
+	}
+}

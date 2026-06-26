@@ -59,7 +59,7 @@ class EQL_Add_To_Calendar {
 	}
 
 	public function maybe_serve_ics_file( bool $served, $result, \WP_REST_Request $request ): bool {
-		if ( strpos( $request->get_route(), '/eql/v1/ics/' ) === false ) {
+		if ( strpos( $request->get_route(), '/eql/v1/ics/' ) !== 0 ) {
 			return $served;
 		}
 		if ( ! ( $result instanceof \WP_REST_Response ) || 200 !== $result->get_status() ) {

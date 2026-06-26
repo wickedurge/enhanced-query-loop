@@ -18,13 +18,19 @@ class WP_Error {
 
 class WP_REST_Request {
 	private array $params;
+	private string $route;
 
-	public function __construct( array $params = [] ) {
+	public function __construct( array $params = [], string $route = '' ) {
 		$this->params = $params;
+		$this->route  = $route;
 	}
 
 	public function get_param( string $key ) {
 		return $this->params[ $key ] ?? null;
+	}
+
+	public function get_route(): string {
+		return $this->route;
 	}
 }
 
