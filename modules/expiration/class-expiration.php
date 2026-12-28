@@ -8,7 +8,7 @@ class EQL_Expiration {
 
 	public function __construct() {
 		add_action( 'init', [ $this, 'register_meta' ] );
-		add_action( 'add_meta_boxes', [ $this, 'add_meta_box' ] );
+		add_action( 'add_meta_boxes', [ $this, 'add_meta_box' ], 10, 2 );
 		add_action( 'save_post_post', [ $this, 'save_meta' ] );
 		add_filter( 'query_loop_block_query_vars', [ $this, 'filter_expired_posts' ], 10, 3 );
 	}
@@ -27,7 +27,15 @@ class EQL_Expiration {
 		);
 	}
 
-	public function add_meta_box(): void {
+	private function is_event_post( \WP_Post $post ): bool {
+		return has_category( 'event', $post );
+	}
+
+	public function add_meta_box( string $post_type, \WP_Post $post ): void {
+		if ( 'post' !== $post_type || ! $this->is_event_post( $post ) ) {
+			return;
+		}
+
 		add_meta_box(
 			'eql_expiration_date',
 			__( 'Expiration Date', 'enhanced-query-loop' ),

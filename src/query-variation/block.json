@@ -1,0 +1,11 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "eql/query-variation",
+	"version": "1.0.1",
+	"title": "Enhanced Query Loop",
+	"category": "theme",
+	"description": "A query loop with additional filtering options including post expiration.",
+	"textdomain": "enhanced-query-loop",
+	"editorScript": "file:./index.js"
+}

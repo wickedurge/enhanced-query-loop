@@ -28,5 +28,13 @@ class EQL_Query_Variation {
 		);
 
 		wp_set_script_translations( 'eql-query-variation', 'enhanced-query-loop' );
+
+		// Hide the native ORDER BY control — replaced by Enhanced Options' Order By.
+		// Targets the core/query SelectControl that contains the "rand" option,
+		// which is unique to that specific dropdown in the block inspector.
+		wp_add_inline_style(
+			'wp-block-editor',
+			'.block-editor-block-inspector .components-base-control:has(select option[value="rand"]) { display: none; }'
+		);
 	}
 }

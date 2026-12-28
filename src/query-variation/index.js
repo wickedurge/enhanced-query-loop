@@ -1,7 +1,7 @@
 import { registerBlockVariation } from '@wordpress/blocks';
 import { addFilter } from '@wordpress/hooks';
 import { InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, ToggleControl } from '@wordpress/components';
+import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { createElement, Fragment } from '@wordpress/element';
 
@@ -37,6 +37,23 @@ registerBlockVariation( 'core/query', {
 } );
 
 /**
+ * Derives the combined order-by value from the query attributes.
+ * Returns 'event_date' when sortByEventDate is active; otherwise combines
+ * orderBy + order into a single string used by the SelectControl.
+ *
+ * @param {Object} query The block's current query attribute.
+ * @return {string}
+ */
+export function getOrderByValue( query ) {
+	if ( query?.sortByEventDate ) {
+		return 'event_date';
+	}
+	const orderBy = query?.orderBy ?? 'date';
+	const order   = ( query?.order ?? 'desc' ).toLowerCase();
+	return `${ orderBy }/${ order }`;
+}
+
+/**
  * Inspector controls for the Enhanced Query Loop variation.
  * Exported for unit testing.
  *
@@ -45,9 +62,33 @@ registerBlockVariation( 'core/query', {
  * @param {Function} props.setAttributes The block's setAttributes callback.
  */
 export function EnhancedInspectorControls( { query, setAttributes } ) {
+	const orderByOptions = [
+		{ label: __( 'Newest to oldest', 'enhanced-query-loop' ), value: 'date/desc' },
+		{ label: __( 'Oldest to newest', 'enhanced-query-loop' ), value: 'date/asc' },
+		{ label: __( 'A → Z', 'enhanced-query-loop' ), value: 'title/asc' },
+		{ label: __( 'Z → A', 'enhanced-query-loop' ), value: 'title/desc' },
+		{ label: __( 'Event date (soonest first)', 'enhanced-query-loop' ), value: 'event_date' },
+	];
+
+	function handleOrderByChange( value ) {
+		if ( value === 'event_date' ) {
+			setAttributes( { query: { ...query, sortByEventDate: true, orderBy: 'date', order: 'desc' } } );
+			return;
+		}
+		const [ orderBy, order ] = value.split( '/' );
+		setAttributes( { query: { ...query, sortByEventDate: false, orderBy, order } } );
+	}
+
 	return createElement(
 		PanelBody,
 		{ title: __( 'Enhanced Options', 'enhanced-query-loop' ) },
+		createElement( SelectControl, {
+			__next40pxDefaultSize: true,
+			label: __( 'Order by', 'enhanced-query-loop' ),
+			value: getOrderByValue( query ),
+			options: orderByOptions,
+			onChange: handleOrderByChange,
+		} ),
 		createElement( ToggleControl, {
 			label: __( 'Hide expired posts', 'enhanced-query-loop' ),
 			help: __(
