@@ -29,12 +29,8 @@ class EQL_Event_Date {
 		);
 	}
 
-	private function is_event_post( \WP_Post $post ): bool {
-		return has_category( 'event', $post );
-	}
-
 	public function add_meta_box( string $post_type, \WP_Post $post ): void {
-		if ( 'post' !== $post_type || ! $this->is_event_post( $post ) ) {
+		if ( 'post' !== $post_type ) {
 			return;
 		}
 
