@@ -11,6 +11,7 @@ class EQL_Expiration {
 		add_action( 'add_meta_boxes', [ $this, 'add_meta_box' ], 10, 2 );
 		add_action( 'save_post_post', [ $this, 'save_meta' ] );
 		add_filter( 'query_loop_block_query_vars', [ $this, 'filter_expired_posts' ], 10, 3 );
+		add_action( 'mtphr_post_duplicator_created', [ $this, 'clear_dates_on_duplicate' ], 10, 2 );
 	}
 
 	public function register_meta(): void {
@@ -27,12 +28,8 @@ class EQL_Expiration {
 		);
 	}
 
-	private function is_event_post( \WP_Post $post ): bool {
-		return has_category( 'event', $post );
-	}
-
 	public function add_meta_box( string $post_type, \WP_Post $post ): void {
-		if ( 'post' !== $post_type || ! $this->is_event_post( $post ) ) {
+		if ( 'post' !== $post_type ) {
 			return;
 		}
 
@@ -65,7 +62,7 @@ class EQL_Expiration {
 			>
 		</p>
 		<p class="description">
-			<?php esc_html_e( 'Leave blank to never expire. The post stays accessible via its URL.', 'enhanced-query-loop' ); ?>
+			<?php esc_html_e( 'Leave blank to hide the post once its event date has passed. A post with neither date never expires. The post stays accessible via its URL.', 'enhanced-query-loop' ); ?>
 		</p>
 		<?php
 	}
@@ -111,18 +108,43 @@ class EQL_Expiration {
 		return $this->apply_expiration_filter( $query_vars );
 	}
 
+	/**
+	 * Keeps only posts that have not expired.
+	 *
+	 * An expiration date, when set, decides on its own. Otherwise the event date
+	 * does. Both are inclusive, so an event stays listed for the whole of its day
+	 * in the site's timezone. Posts with neither date never expire.
+	 */
 	public function apply_expiration_filter( array $query_vars ): array {
+		$today = wp_date( 'Y-m-d' );
+
 		$expiration_clause = [
 			'relation' => 'OR',
 			[
 				'key'     => '_expiration_date',
-				'compare' => 'NOT EXISTS',
-			],
-			[
-				'key'     => '_expiration_date',
-				'value'   => date( 'Y-m-d' ),
+				'value'   => $today,
 				'compare' => '>=',
 				'type'    => 'DATE',
+			],
+			[
+				'relation' => 'AND',
+				[
+					'key'     => '_expiration_date',
+					'compare' => 'NOT EXISTS',
+				],
+				[
+					'relation' => 'OR',
+					[
+						'key'     => '_event_date',
+						'compare' => 'NOT EXISTS',
+					],
+					[
+						'key'     => '_event_date',
+						'value'   => $today,
+						'compare' => '>=',
+						'type'    => 'DATE',
+					],
+				],
 			],
 		];
 
@@ -137,5 +159,14 @@ class EQL_Expiration {
 		}
 
 		return $query_vars;
+	}
+
+	/**
+	 * Post Duplicator copies every custom field. Drop the dates that belong to the
+	 * original event, so the copy starts unexpired and waits for its own date.
+	 */
+	public function clear_dates_on_duplicate( int $original_id, int $duplicate_id ): void {
+		delete_post_meta( $duplicate_id, '_expiration_date' );
+		delete_post_meta( $duplicate_id, '_event_date' );
 	}
 }

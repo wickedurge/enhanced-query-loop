@@ -11,6 +11,7 @@ class ExpirationTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		Functions\when( 'wp_date' )->justReturn( '2026-12-28' );
 		$this->expiration = new EQL_Expiration();
 	}
 
@@ -176,5 +177,83 @@ class ExpirationTest extends TestCase {
 			}
 		);
 		$this->assertTrue( $not_exists_found, 'meta_query must include a NOT EXISTS clause so posts with no date are always shown' );
+	}
+
+	// -------------------------------------------------------------------------
+	// Which posts stay listed (today is 2026-12-28)
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Evaluates the clauses the way WP_Meta_Query does, for the operators used here.
+	 */
+	private function clause_matches( array $clause, array $meta ): bool {
+		if ( isset( $clause['key'] ) ) {
+			$exists = array_key_exists( $clause['key'], $meta );
+			if ( 'NOT EXISTS' === $clause['compare'] ) {
+				return ! $exists;
+			}
+			$this->assertSame( '>=', $clause['compare'] );
+			$this->assertSame( 'DATE', $clause['type'] );
+			return $exists && substr( $meta[ $clause['key'] ], 0, 10 ) >= $clause['value'];
+		}
+
+		$relation = $clause['relation'];
+		unset( $clause['relation'] );
+		$results = array_map( fn( $child ) => $this->clause_matches( $child, $meta ), $clause );
+
+		return 'OR' === $relation ? in_array( true, $results, true ) : ! in_array( false, $results, true );
+	}
+
+	private function is_listed( array $meta ): bool {
+		return $this->clause_matches( $this->expiration->apply_expiration_filter( [] )['meta_query'], $meta );
+	}
+
+	/**
+	 * @dataProvider provide_listing_cases
+	 */
+	public function test_which_posts_stay_listed( array $meta, bool $listed ): void {
+		$this->assertSame( $listed, $this->is_listed( $meta ) );
+	}
+
+	public function provide_listing_cases(): array {
+		return [
+			'past event, no expiration'           => [ [ '_event_date' => '2026-12-09T19:00' ], false ],
+			'upcoming event, no expiration'       => [ [ '_event_date' => '2027-01-13T19:00' ], true ],
+			'event today'                         => [ [ '_event_date' => '2026-12-28T19:00' ], true ],
+			'no dates'                            => [ [], true ],
+			'expiration passed, no event date'    => [ [ '_expiration_date' => '2026-12-27' ], false ],
+			'expires today'                       => [ [ '_expiration_date' => '2026-12-28' ], true ],
+			'past event kept by later expiration' => [ [ '_event_date' => '2026-12-09T19:00', '_expiration_date' => '2027-01-05' ], true ],
+			'upcoming event expired early'        => [ [ '_event_date' => '2027-01-13T19:00', '_expiration_date' => '2026-12-20' ], false ],
+		];
+	}
+
+	// -------------------------------------------------------------------------
+	// Duplicated events
+	// -------------------------------------------------------------------------
+
+	public function test_duplicate_hook_is_registered(): void {
+		$this->assertNotFalse(
+			has_action( 'mtphr_post_duplicator_created', [ $this->expiration, 'clear_dates_on_duplicate' ] )
+		);
+	}
+
+	public function test_duplicated_event_drops_copied_dates_and_is_listed(): void {
+		$dates = [ '_event_date' => '2026-12-09T19:00', '_expiration_date' => '2026-12-10' ];
+		$meta  = [ 427 => $dates, 500 => $dates ];
+
+		Functions\when( 'delete_post_meta' )->alias(
+			function ( $post_id, $key ) use ( &$meta ) {
+				unset( $meta[ $post_id ][ $key ] );
+				return true;
+			}
+		);
+
+		$this->expiration->clear_dates_on_duplicate( 427, 500 );
+
+		$this->assertSame( $dates, $meta[427], 'the original event keeps its dates' );
+		$this->assertSame( [], $meta[500] );
+		$this->assertFalse( $this->is_listed( $meta[427] ) );
+		$this->assertTrue( $this->is_listed( $meta[500] ) );
 	}
 }
