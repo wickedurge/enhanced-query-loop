@@ -152,4 +152,22 @@ describe( 'EnhancedInspectorControls', () => {
 			query: expect.objectContaining( { hideExpired: true } ),
 		} );
 	} );
+
+	it( 'saves the message for an empty list alongside the rest of the query', async () => {
+		const setAttributes = jest.fn();
+		const user = userEvent.setup();
+		render(
+			createElement( EnhancedInspectorControls, {
+				query: { hideExpired: true },
+				setAttributes,
+			} )
+		);
+		const field = screen.getByRole( 'textbox', { name: /no posts are found/i } );
+		expect( field ).toHaveAttribute( 'placeholder', 'No posts found.' );
+		await user.click( field );
+		await user.paste( 'Next season coming soon' );
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			query: { hideExpired: true, noResultsMessage: 'Next season coming soon' },
+		} );
+	} );
 } );

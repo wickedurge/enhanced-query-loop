@@ -1,7 +1,7 @@
 import { registerBlockVariation } from '@wordpress/blocks';
 import { addFilter } from '@wordpress/hooks';
 import { InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
+import { PanelBody, SelectControl, TextareaControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { createElement, Fragment } from '@wordpress/element';
 
@@ -98,6 +98,17 @@ export function EnhancedInspectorControls( { query, setAttributes } ) {
 			checked: !! query?.hideExpired,
 			onChange: ( value ) =>
 				setAttributes( { query: { ...query, hideExpired: value } } ),
+		} ),
+		createElement( TextareaControl, {
+			label: __( 'Message when no posts are found', 'enhanced-query-loop' ),
+			help: __(
+				'Shown in place of the list when it is empty. You can add a link with <a href="https://…">text</a>.',
+				'enhanced-query-loop'
+			),
+			placeholder: __( 'No posts found.', 'enhanced-query-loop' ),
+			value: query?.noResultsMessage ?? '',
+			onChange: ( value ) =>
+				setAttributes( { query: { ...query, noResultsMessage: value } } ),
 		} )
 	);
 }
