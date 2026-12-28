@@ -92,7 +92,7 @@ export function EnhancedInspectorControls( { query, setAttributes } ) {
 		createElement( ToggleControl, {
 			label: __( 'Hide expired posts', 'enhanced-query-loop' ),
 			help: __(
-				'Exclude posts whose expiration date has passed.',
+				'Exclude posts whose expiration date, or event date if no expiration is set, has passed.',
 				'enhanced-query-loop'
 			),
 			checked: !! query?.hideExpired,
